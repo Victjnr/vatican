@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowRightIcon,
   CheckCircleIcon,
   DrillRigIcon,
+  PhoneCallIcon,
   ServiceDynamicIcon,
   ShieldCheckIcon,
   SunSolarIcon,
@@ -10,19 +11,48 @@ import {
 import { Link, useRouter } from '../lib/router'
 import type { BootstrapPayload, ServiceCategory } from '../types/api'
 
+const WHY_CHOOSE_ITEMS = [
+  {
+    title: 'Professional & Experienced Team',
+    desc: 'Seasoned hydrogeologists, heavy-rig drillers, and certified solar technicians across Zimbabwe.',
+  },
+  {
+    title: 'High Quality Equipment',
+    desc: 'High-pressure rotary drilling rigs, genuine Class 9/10 blue uPVC casing, stainless-steel pumps, and Tier-1 solar hardware.',
+  },
+  {
+    title: 'Affordable Prices & Pay On Site',
+    desc: 'Transparent pricing backed by our Fix and Supply policy — payment is done right on site.',
+  },
+  {
+    title: 'Quick Turnaround',
+    desc: 'Rapid rig mobilization and same-week solar & tank commissioning anywhere in Zimbabwe.',
+  },
+  {
+    title: 'Free Site Consultation',
+    desc: 'Complimentary site inspection, access check, and solar load sizing before you commit.',
+  },
+]
+
 export function ServicesPage({ data }: { data: BootstrapPayload }) {
   const { query } = useRouter()
-  const initialTab = query.get('tab')
+  const queryTab = query.get('tab')
   const [tab, setTab] = useState<'all' | ServiceCategory>(
-    initialTab === 'borehole' || initialTab === 'solar' ? initialTab : 'all',
+    queryTab === 'borehole' || queryTab === 'solar' ? queryTab : 'all',
   )
+
+  useEffect(() => {
+    if (queryTab === 'borehole' || queryTab === 'solar') {
+      setTab(queryTab)
+    }
+  }, [queryTab])
 
   const list =
     tab === 'all' ? data.services : data.services.filter((s) => s.category === tab)
 
   return (
     <>
-      <section className="section-dark" style={{ padding: '3.75rem 0' }}>
+      <section className="section-dark" style={{ padding: '3.5rem 0' }}>
         <div className="container" style={{ textAlign: 'center', maxWidth: 780 }}>
           <span className="onsite-pill" style={{ marginBottom: '1rem' }}>
             <ShieldCheckIcon size={14} />
@@ -56,7 +86,7 @@ export function ServicesPage({ data }: { data: BootstrapPayload }) {
                 onClick={() => setTab('borehole')}
               >
                 <DrillRigIcon size={18} />
-                Borehole Drilling Services
+                Borehole Drilling ({data.services.filter((s) => s.category === 'borehole').length})
               </button>
               <button
                 type="button"
@@ -64,7 +94,7 @@ export function ServicesPage({ data }: { data: BootstrapPayload }) {
                 onClick={() => setTab('solar')}
               >
                 <SunSolarIcon size={18} />
-                Solar System Installation
+                Solar System Installation ({data.services.filter((s) => s.category === 'solar').length})
               </button>
             </div>
           </div>
@@ -78,7 +108,13 @@ export function ServicesPage({ data }: { data: BootstrapPayload }) {
                   className={`service-card ${isSolar ? 'solar-accent' : ''}`}
                 >
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
                       <div className="service-icon-box">
                         <ServiceDynamicIcon iconKey={service.icon_key} size={26} />
                       </div>
@@ -131,7 +167,9 @@ export function ServicesPage({ data }: { data: BootstrapPayload }) {
         <div className="container">
           <div className="section-header">
             <span className="eyebrow">How We Work</span>
-            <h2 className="section-title">From Free Site Consultation to Flowing Water &amp; 24/7 Power</h2>
+            <h2 className="section-title">
+              From Free Site Consultation to Flowing Water &amp; 24/7 Power
+            </h2>
           </div>
 
           <div
@@ -145,22 +183,22 @@ export function ServicesPage({ data }: { data: BootstrapPayload }) {
               {
                 step: '01',
                 title: 'Free Site Consultation & Siting',
-                desc: 'We inspect truck access, conduct electronic geophysical aquifer siting or solar load auditing, and provide a transparent written quote.',
+                desc: 'We inspect truck access, conduct electronic geophysical aquifer siting or solar load auditing, and provide a clear written quote.',
               },
               {
                 step: '02',
                 title: 'Mobilization & Drilling / Mounting',
-                desc: 'Our rig drills to guaranteed depth with Class 9/10 blue uPVC casing & gravel pack, or our solar team mounts Tier-1 rooftop/ground panels.',
+                desc: 'Our rig drills to guaranteed depth with Class 9/10 blue uPVC casing & gravel pack, or our solar team mounts Tier-1 panels.',
               },
               {
                 step: '03',
                 title: 'Flushing, Pump & Inverter Commissioning',
-                desc: 'We flush the borehole clean, fit submersible pumps, erect elevated tank stands, or wire hybrid lithium solar protection boards.',
+                desc: 'We flush the borehole clean, fit submersible pumps, erect elevated tank stands, or wire hybrid lithium protection boards.',
               },
               {
                 step: '04',
                 title: 'On-Site Verification & Payment',
-                desc: 'Fix and Supply — Payment is done on site once materials are delivered and clean water or uninterrupted solar power is commissioned.',
+                desc: 'Fix and Supply — Payment is done on site once materials are delivered and clean water or solar power is commissioned.',
               },
             ].map((item) => (
               <div
@@ -190,6 +228,52 @@ export function ServicesPage({ data }: { data: BootstrapPayload }) {
                 </p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Full Why Choose Us Details */}
+      <section className="section section-dark">
+        <div className="container">
+          <div className="section-header">
+            <span className="eyebrow eyebrow-gold">Why Choose Us !</span>
+            <h2 className="section-title">The Vatican Engineering Advantage</h2>
+          </div>
+
+          <div className="why-grid" style={{ marginBottom: '2rem' }}>
+            {WHY_CHOOSE_ITEMS.map((item) => (
+              <div key={item.title} className="why-card">
+                <div
+                  style={{
+                    color: 'var(--v-gold-400)',
+                    fontWeight: 850,
+                    fontSize: '1.02rem',
+                    marginBottom: '0.45rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                  }}
+                >
+                  <ShieldCheckIcon size={20} />
+                  {item.title}
+                </div>
+                <p style={{ fontSize: '0.88rem', color: '#cbd5e1', margin: 0 }}>{item.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
+            <Link to="/estimator" className="btn btn-gold">
+              Estimate Package Cost
+              <ArrowRightIcon size={17} />
+            </Link>
+            <a
+              href={`tel:${data.settings.phone_primary.replace(/\s+/g, '')}`}
+              className="btn btn-outline-light"
+            >
+              <PhoneCallIcon size={17} />
+              Call {data.settings.phone_primary}
+            </a>
           </div>
         </div>
       </section>

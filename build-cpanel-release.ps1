@@ -1,4 +1,4 @@
-﻿# =============================================================================
+# =============================================================================
 # Vatican Boreholes & Solar System — Automated cPanel Release Builder
 # Usage: .\build-cpanel-release.ps1
 # Produces: .\cpanel_release\

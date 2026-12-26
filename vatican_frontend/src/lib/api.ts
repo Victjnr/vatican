@@ -50,7 +50,7 @@ export function resolveAssetUrl(path: string | null | undefined): string {
 }
 
 export function buildWhatsAppLink(rawPhone: string, text: string): string {
-  const digits = rawPhone.replace(/\D+/g, '') || '263775162495'
+  const digits = rawPhone.replace(/\D+/g, '') || '263771412826'
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
 }
 

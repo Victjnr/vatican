@@ -10,8 +10,9 @@ interface AdminLoginPageProps {
 
 export function AdminLoginPage({ onLoginSuccess }: AdminLoginPageProps) {
   const { navigate } = useRouter()
-  const [email, setEmail] = useState('vaticanboreholes@gmail.com')
+  const [email, setEmail] = useState('victorgomwe14@gmail.com')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -93,10 +94,27 @@ export function AdminLoginPage({ onLoginSuccess }: AdminLoginPageProps) {
           </div>
 
           <div className="field">
-            <label htmlFor="adm-pass">Password</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <label htmlFor="adm-pass">Password</label>
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--v-blue-600)',
+                  fontSize: '0.78rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  padding: 0,
+                }}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
             <input
               id="adm-pass"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               className="input"
               placeholder="Enter admin password"
               value={password}

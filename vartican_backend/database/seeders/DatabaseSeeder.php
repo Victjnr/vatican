@@ -17,7 +17,17 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Seed Primary Admin User
+        // 1. Seed Admin Users (Testing email + Official Flyer email)
+        User::updateOrCreate(
+            ['email' => 'victorgomwe14@gmail.com'],
+            [
+                'name' => 'Victor Gomwe (Testing Admin)',
+                'role' => 'admin',
+                'phone' => '+263 771 412 826',
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'Vatican@2026!')),
+            ]
+        );
+
         User::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'vaticanboreholes@gmail.com')],
             [
@@ -28,7 +38,9 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Seed Company Settings (matching physical banner verbatim)
+        // 2. Seed Company Settings (Temporary testing contacts; flyer originals preserved in comments)
+        // Flyer originals to restore before go-live:
+        // phone_primary: '+263 775 162 495', phone_secondary: '+263 719 162 495', whatsapp_number: '263775162495', email: 'vaticanboreholes@gmail.com'
         $settings = [
             ['key' => 'company_name', 'value' => 'Vatican Boreholes and Solar System', 'group' => 'brand'],
             ['key' => 'short_name', 'value' => 'VATICAN', 'group' => 'brand'],
@@ -37,15 +49,17 @@ class DatabaseSeeder extends Seeder
             ['key' => 'quality_promise', 'value' => 'Guaranteed Depth, Clean Water and Professional Services!', 'group' => 'brand'],
             ['key' => 'payment_policy', 'value' => 'Fix and Supply — Payment is Done on Site', 'group' => 'policy'],
             ['key' => 'coverage_badge', 'value' => 'We Supply Everywhere in Zimbabwe', 'group' => 'brand'],
-            ['key' => 'phone_primary', 'value' => '+263 775 162 495', 'group' => 'contact'],
-            ['key' => 'phone_secondary', 'value' => '+263 719 162 495', 'group' => 'contact'],
-            ['key' => 'whatsapp_number', 'value' => '263775162495', 'group' => 'contact'],
-            ['key' => 'email', 'value' => 'vaticanboreholes@gmail.com', 'group' => 'contact'],
+            ['key' => 'phone_primary', 'value' => '+263 771 412 826', 'group' => 'contact'],
+            ['key' => 'phone_secondary', 'value' => '', 'group' => 'contact'],
+            ['key' => 'whatsapp_number', 'value' => '263771412826', 'group' => 'contact'],
+            ['key' => 'email', 'value' => 'victorgomwe14@gmail.com', 'group' => 'contact'],
             ['key' => 'address', 'value' => 'Londas Business Centre, Chihota, Zimbabwe', 'group' => 'contact'],
             ['key' => 'working_hours', 'value' => 'Mon – Sat: 07:00 – 18:00 | Emergency Support 24/7', 'group' => 'contact'],
-            ['key' => 'years_experience', 'value' => '10+', 'group' => 'stats'],
-            ['key' => 'boreholes_drilled', 'value' => '480+', 'group' => 'stats'],
-            ['key' => 'solar_installations', 'value' => '350+', 'group' => 'stats'],
+            ['key' => 'facebook_url', 'value' => 'https://www.facebook.com', 'group' => 'social'],
+            ['key' => 'tiktok_url', 'value' => 'https://www.tiktok.com', 'group' => 'social'],
+            ['key' => 'years_experience', 'value' => '5+', 'group' => 'stats'],
+            ['key' => 'boreholes_drilled', 'value' => '10+', 'group' => 'stats'],
+            ['key' => 'solar_installations', 'value' => '15+', 'group' => 'stats'],
             ['key' => 'provinces_covered', 'value' => '10 / 10', 'group' => 'stats'],
         ];
 

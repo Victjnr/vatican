@@ -45,12 +45,10 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
   const [depthMeters, setDepthMeters] = useState<number>(
     activePkg?.default_depth_meters ?? 45,
   )
-  const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([])
 
   useEffect(() => {
     if (activePkg) {
       setDepthMeters(activePkg.default_depth_meters ?? activePkg.min_depth_meters ?? 45)
-      setSelectedAddonIds([])
     }
   }, [activePkg])
 
@@ -67,17 +65,7 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
     ? extraMeters * (activePkg.per_meter_rate_usd ?? 0)
     : 0
 
-  const chosenAddons = (activePkg.optional_addons ?? []).filter((a) =>
-    selectedAddonIds.includes(a.id),
-  )
-  const addonsTotal = chosenAddons.reduce((sum, item) => sum + Number(item.price_usd || 0), 0)
-  const estimatedTotal = Number(activePkg.base_price_usd) + extraDepthCost + addonsTotal
-
-  const toggleAddon = (id: string) => {
-    setSelectedAddonIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    )
-  }
+  const estimatedTotal = Number(activePkg.base_price_usd) + extraDepthCost
 
   const snapshot: EstimatorSnapshot = {
     package_code: activePkg.code,
@@ -85,7 +73,7 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
     category: activePkg.category,
     depth_meters: hasDepthControl ? depthMeters : null,
     extra_depth_cost_usd: extraDepthCost,
-    selected_addons: chosenAddons,
+    selected_addons: [],
     estimated_total_usd: estimatedTotal,
   }
 
@@ -102,9 +90,6 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
     `I configured an estimate on your website and would like a Free Site Consultation:`,
     `• Package: *${activePkg.name}*`,
     ...(hasDepthControl ? [`• Target Borehole Depth: *${depthMeters}m*`] : []),
-    ...(chosenAddons.length > 0
-      ? [`• Add-ons: ${chosenAddons.map((a) => a.label).join(', ')}`]
-      : []),
     `• Estimated Budget: *$${estimatedTotal.toLocaleString()} USD*`,
     `Please advise next steps for a site visit.`,
   ]
@@ -258,7 +243,6 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
               border: '1px solid var(--v-border)',
               borderRadius: 'var(--v-radius-md)',
               padding: '1.3rem 1.4rem',
-              marginBottom: '1.5rem',
             }}
           >
             <div
@@ -282,39 +266,6 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
               ))}
             </ul>
           </div>
-
-          {/* Step 3: Optional Add-ons */}
-          {(activePkg.optional_addons ?? []).length > 0 && (
-            <div>
-              <h3 style={{ margin: '0 0 0.75rem', fontSize: '1.05rem', fontWeight: 800 }}>
-                {hasDepthControl ? '3.' : '2.'} Optional Equipment &amp; Add-ons
-              </h3>
-              <div className="addon-grid">
-                {activePkg.optional_addons.map((addon) => {
-                  const checked = selectedAddonIds.includes(addon.id)
-                  return (
-                    <label
-                      key={addon.id}
-                      className={`addon-row ${checked ? 'checked' : ''}`}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleAddon(addon.id)}
-                          style={{ width: 18, height: 18, accentColor: 'var(--v-blue-600)' }}
-                        />
-                        <span style={{ fontWeight: 650, fontSize: '0.92rem' }}>{addon.label}</span>
-                      </div>
-                      <span style={{ fontWeight: 850, color: 'var(--v-blue-700)', whiteSpace: 'nowrap' }}>
-                        +${Number(addon.price_usd).toLocaleString()}
-                      </span>
-                    </label>
-                  )
-                })}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Right Live Estimate Summary Card */}
@@ -357,16 +308,6 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
                 <strong>+${extraDepthCost.toLocaleString()}</strong>
               </div>
             )}
-
-            {chosenAddons.map((addon) => (
-              <div
-                key={addon.id}
-                style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem' }}
-              >
-                <span style={{ color: '#cbd5e1' }}>{addon.label}</span>
-                <strong>+${Number(addon.price_usd).toLocaleString()}</strong>
-              </div>
-            ))}
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>

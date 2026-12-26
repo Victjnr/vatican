@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import {
   CheckCircleIcon,
+  FacebookIcon,
   MailIcon,
   MapPinIcon,
   PhoneCallIcon,
+  TikTokIcon,
   WhatsAppIcon,
 } from '../components/Icons'
 import { api, buildWhatsAppLink } from '../lib/api'
@@ -100,11 +102,14 @@ export function ContactPage({ data }: { data: BootstrapPayload }) {
                           {settings.phone_primary}
                         </a>
                       </div>
-                      <div style={{ fontWeight: 800, fontSize: '0.98rem', color: 'var(--v-navy-700)' }}>
-                        <a href={`tel:${settings.phone_secondary.replace(/\s+/g, '')}`}>
-                          {settings.phone_secondary}
-                        </a>
-                      </div>
+                      {settings.phone_secondary &&
+                        settings.phone_secondary !== settings.phone_primary && (
+                          <div style={{ fontWeight: 800, fontSize: '0.98rem', color: 'var(--v-navy-700)' }}>
+                            <a href={`tel:${settings.phone_secondary.replace(/\s+/g, '')}`}>
+                              {settings.phone_secondary}
+                            </a>
+                          </div>
+                        )}
                     </div>
                   </div>
 
@@ -144,7 +149,7 @@ export function ContactPage({ data }: { data: BootstrapPayload }) {
                   </div>
                 </div>
 
-                <div style={{ marginTop: '1.35rem' }}>
+                <div style={{ marginTop: '1.35rem', display: 'grid', gap: '0.75rem' }}>
                   <a
                     href={waUrl}
                     target="_blank"
@@ -155,6 +160,42 @@ export function ContactPage({ data }: { data: BootstrapPayload }) {
                     <WhatsAppIcon size={19} />
                     Start Instant WhatsApp Chat
                   </a>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      paddingTop: '0.85rem',
+                      borderTop: '1px solid var(--v-border)',
+                    }}
+                  >
+                    <span style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--v-text-soft)' }}>
+                      FOLLOW OUR WORK
+                    </span>
+                    <div className="social-links-row">
+                      <a
+                        href={settings.facebook_url || 'https://www.facebook.com'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="social-icon-btn social-icon-btn-light facebook"
+                        aria-label="Follow us on Facebook"
+                        title="Facebook"
+                      >
+                        <FacebookIcon size={18} />
+                      </a>
+                      <a
+                        href={settings.tiktok_url || 'https://www.tiktok.com'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="social-icon-btn social-icon-btn-light tiktok"
+                        aria-label="Follow us on TikTok"
+                        title="TikTok"
+                      >
+                        <TikTokIcon size={18} />
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

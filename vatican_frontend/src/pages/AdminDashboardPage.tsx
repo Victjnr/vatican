@@ -118,7 +118,6 @@ export function AdminDashboardPage({
   const [prjYield, setPrjYield] = useState('')
   const [prjSolarCap, setPrjSolarCap] = useState('')
   const [prjSummary, setPrjSummary] = useState('')
-  const [prjOutcome, setPrjOutcome] = useState('')
   const [prjDate, setPrjDate] = useState('')
   const [prjImageFile, setPrjImageFile] = useState<File | null>(null)
   const [prjPublished, setPrjPublished] = useState(true)
@@ -342,7 +341,6 @@ export function AdminDashboardPage({
       setPrjYield(prj.yield_lph ? String(prj.yield_lph) : '')
       setPrjSolarCap(prj.solar_capacity ?? '')
       setPrjSummary(prj.summary)
-      setPrjOutcome(prj.challenge_and_solution ?? '')
       setPrjDate(prj.completed_date ?? '')
       setPrjPublished(prj.is_published)
     } else {
@@ -356,7 +354,6 @@ export function AdminDashboardPage({
       setPrjYield('')
       setPrjSolarCap('')
       setPrjSummary('')
-      setPrjOutcome('')
       setPrjDate(new Date().toISOString().slice(0, 10))
       setPrjPublished(true)
     }
@@ -376,7 +373,6 @@ export function AdminDashboardPage({
     if (prjYield) fd.append('yield_lph', prjYield)
     if (prjSolarCap) fd.append('solar_capacity', prjSolarCap.trim())
     fd.append('summary', prjSummary.trim())
-    if (prjOutcome) fd.append('challenge_and_solution', prjOutcome.trim())
     if (prjDate) fd.append('completed_date', prjDate)
     fd.append('is_published', prjPublished ? '1' : '0')
     fd.append('is_featured', '1')
@@ -1349,6 +1345,28 @@ export function AdminDashboardPage({
                   />
                 </div>
                 <div className="field">
+                  <label>Facebook Page URL</label>
+                  <input
+                    className="input"
+                    placeholder="https://www.facebook.com/yourpage"
+                    value={settingsForm.facebook_url ?? ''}
+                    onChange={(e) =>
+                      setSettingsForm({ ...settingsForm, facebook_url: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="field">
+                  <label>TikTok Profile URL</label>
+                  <input
+                    className="input"
+                    placeholder="https://www.tiktok.com/@yourhandle"
+                    value={settingsForm.tiktok_url ?? ''}
+                    onChange={(e) =>
+                      setSettingsForm({ ...settingsForm, tiktok_url: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="field">
                   <label>Boreholes Drilled Stat</label>
                   <input
                     className="input"
@@ -1858,21 +1876,11 @@ export function AdminDashboardPage({
               <div className="field">
                 <label>Project Summary *</label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   className="textarea"
                   value={prjSummary}
                   onChange={(e) => setPrjSummary(e.target.value)}
                   required
-                />
-              </div>
-
-              <div className="field">
-                <label>Engineering Outcome / Notes</label>
-                <textarea
-                  rows={2}
-                  className="textarea"
-                  value={prjOutcome}
-                  onChange={(e) => setPrjOutcome(e.target.value)}
                 />
               </div>
 

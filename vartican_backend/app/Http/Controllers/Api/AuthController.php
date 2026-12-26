@@ -19,9 +19,10 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $throttleKey = 'admin-login:'.strtolower($validated['email']).'|'.$request->ip();
+        $email = strtolower(trim($validated['email']));
+        $throttleKey = 'admin-login:'.$email.'|'.$request->ip();
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 6)) {
+        if (RateLimiter::tooManyAttempts($throttleKey, 10)) {
             $seconds = RateLimiter::availableIn($throttleKey);
 
             return response()->json([
@@ -29,7 +30,7 @@ class AuthController extends Controller
             ], 429);
         }
 
-        $user = User::where('email', $validated['email'])->first();
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
             RateLimiter::hit($throttleKey, 60);

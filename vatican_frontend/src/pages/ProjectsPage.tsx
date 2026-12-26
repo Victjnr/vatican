@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRightIcon, MapPinIcon } from '../components/Icons'
+import { ArrowRightIcon, MapPinIcon, StarIcon } from '../components/Icons'
 import { resolveAssetUrl } from '../lib/api'
 import { Link } from '../lib/router'
 import type { BootstrapPayload, ProjectCategory } from '../types/api'
@@ -24,11 +24,11 @@ export function ProjectsPage({ data }: { data: BootstrapPayload }) {
         <div className="container" style={{ textAlign: 'center', maxWidth: 760 }}>
           <span className="eyebrow eyebrow-gold">{data.settings.coverage_badge}</span>
           <h1 className="section-title" style={{ color: '#ffffff' }}>
-            Completed Borehole &amp; Solar Installations
+            Completed Projects &amp; Client Reviews
           </h1>
           <p className="section-subtitle">
-            Real field results across residential homesteads, A1/A2 farms, schools, clinics, and
-            commercial premises throughout Zimbabwe.
+            Real field results and verified customer feedback across residential homesteads, A1/A2
+            farms, schools, clinics, and commercial premises throughout Zimbabwe.
           </p>
         </div>
       </section>
@@ -89,38 +89,80 @@ export function ProjectsPage({ data }: { data: BootstrapPayload }) {
                     )}
                   </div>
 
-                  <p style={{ fontSize: '0.92rem', color: 'var(--v-text-muted)', marginBottom: '0.75rem' }}>
+                  <p
+                    style={{
+                      fontSize: '0.92rem',
+                      color: 'var(--v-text-muted)',
+                      margin: 0,
+                    }}
+                  >
                     {project.summary}
                   </p>
-
-                  {project.challenge_and_solution && (
-                    <div
-                      style={{
-                        marginTop: 'auto',
-                        background: 'var(--v-blue-50)',
-                        borderLeft: '3px solid var(--v-blue-600)',
-                        padding: '0.75rem 0.9rem',
-                        borderRadius: 8,
-                        fontSize: '0.84rem',
-                        color: 'var(--v-navy-800)',
-                      }}
-                    >
-                      <strong>Engineering Outcome:</strong> {project.challenge_and_solution}
-                    </div>
-                  )}
                 </div>
               </article>
             ))}
           </div>
-
-          <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-            <Link to="/quote" className="btn btn-primary btn-lg">
-              Start Your Project With a Free Site Consultation
-              <ArrowRightIcon size={18} />
-            </Link>
-          </div>
         </div>
       </section>
+
+      {/* Verified Client Testimonials (dedicated here rather than bloating Home) */}
+      {data.testimonials.length > 0 && (
+        <section className="section section-alt">
+          <div className="container">
+            <div className="section-header">
+              <span className="eyebrow">Verified Client Feedback</span>
+              <h2 className="section-title">What Our Zimbabwean Clients Say</h2>
+            </div>
+
+            <div className="testimonials-grid">
+              {data.testimonials.map((t) => (
+                <blockquote key={t.id} className="testimonial-card" style={{ margin: 0 }}>
+                  <div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: '0.2rem',
+                        color: 'var(--v-gold-500)',
+                        marginBottom: '0.85rem',
+                      }}
+                    >
+                      {Array.from({ length: t.rating || 5 }).map((_, idx) => (
+                        <StarIcon key={idx} size={17} />
+                      ))}
+                    </div>
+                    <p
+                      style={{
+                        fontSize: '0.95rem',
+                        color: 'var(--v-navy-800)',
+                        fontStyle: 'italic',
+                        marginBottom: '1.25rem',
+                      }}
+                    >
+                      “{t.quote}”
+                    </p>
+                  </div>
+                  <footer style={{ borderTop: '1px solid var(--v-border)', paddingTop: '0.85rem' }}>
+                    <div style={{ fontWeight: 800, color: 'var(--v-navy-900)', fontSize: '0.95rem' }}>
+                      {t.client_name}
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--v-text-soft)' }}>
+                      {t.client_role ? `${t.client_role} • ` : ''}
+                      {t.location}
+                    </div>
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+
+            <div style={{ textAlign: 'center', marginTop: '2.75rem' }}>
+              <Link to="/quote" className="btn btn-primary btn-lg">
+                Start Your Project With a Free Site Consultation
+                <ArrowRightIcon size={18} />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
     </>
   )
 }

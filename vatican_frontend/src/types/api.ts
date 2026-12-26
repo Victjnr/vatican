@@ -29,6 +29,8 @@ export interface CompanySettings {
   email: string
   address: string
   working_hours: string
+  facebook_url: string
+  tiktok_url: string
   years_experience: string
   boreholes_drilled: string
   solar_installations: string

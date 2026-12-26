@@ -4,12 +4,13 @@ import { Link, useRouter } from '../lib/router'
 import type { CompanySettings } from '../types/api'
 import {
   CloseIcon,
-  LockIcon,
+  FacebookIcon,
   MailIcon,
   MapPinIcon,
   MenuIcon,
   PhoneCallIcon,
   ShieldCheckIcon,
+  TikTokIcon,
   WaterDropIcon,
   WhatsAppIcon,
 } from './Icons'
@@ -58,14 +59,40 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
               <a href={`tel:${settings.phone_primary.replace(/\s+/g, '')}`}>
                 {settings.phone_primary}
               </a>
-              {' / '}
-              <a href={`tel:${settings.phone_secondary.replace(/\s+/g, '')}`}>
-                {settings.phone_secondary}
-              </a>
+              {settings.phone_secondary && settings.phone_secondary !== settings.phone_primary && (
+                <>
+                  {' / '}
+                  <a href={`tel:${settings.phone_secondary.replace(/\s+/g, '')}`}>
+                    {settings.phone_secondary}
+                  </a>
+                </>
+              )}
             </span>
             <span className="topbar-item">
               <MailIcon size={14} />
               <a href={`mailto:${settings.email}`}>{settings.email}</a>
+            </span>
+            <span className="topbar-socials">
+              <a
+                href={settings.facebook_url || 'https://www.facebook.com'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="topbar-social-link facebook"
+                aria-label="Visit Vatican Boreholes on Facebook"
+                title="Facebook"
+              >
+                <FacebookIcon size={14} />
+              </a>
+              <a
+                href={settings.tiktok_url || 'https://www.tiktok.com'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="topbar-social-link tiktok"
+                aria-label="Visit Vatican Boreholes on TikTok"
+                title="TikTok"
+              >
+                <TikTokIcon size={14} />
+              </a>
             </span>
           </div>
         </div>
@@ -251,10 +278,15 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
                     <a href={`tel:${settings.phone_primary.replace(/\s+/g, '')}`}>
                       {settings.phone_primary}
                     </a>
-                    <br />
-                    <a href={`tel:${settings.phone_secondary.replace(/\s+/g, '')}`}>
-                      {settings.phone_secondary}
-                    </a>
+                    {settings.phone_secondary &&
+                      settings.phone_secondary !== settings.phone_primary && (
+                        <>
+                          <br />
+                          <a href={`tel:${settings.phone_secondary.replace(/\s+/g, '')}`}>
+                            {settings.phone_secondary}
+                          </a>
+                        </>
+                      )}
                   </div>
                 </li>
                 <li style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem' }}>
@@ -267,6 +299,41 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
                 </li>
                 <li style={{ fontSize: '0.82rem', color: '#94a3b8', marginTop: '0.35rem' }}>
                   {settings.working_hours}
+                </li>
+                <li style={{ marginTop: '0.55rem' }}>
+                  <div className="social-links-row">
+                    <a
+                      href={settings.facebook_url || 'https://www.facebook.com'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="social-icon-btn facebook"
+                      aria-label="Follow us on Facebook"
+                      title="Follow us on Facebook"
+                    >
+                      <FacebookIcon size={18} />
+                    </a>
+                    <a
+                      href={settings.tiktok_url || 'https://www.tiktok.com'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="social-icon-btn tiktok"
+                      aria-label="Follow us on TikTok"
+                      title="Follow us on TikTok"
+                    >
+                      <TikTokIcon size={18} />
+                    </a>
+                    <a
+                      href={waDefaultUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="social-icon-btn"
+                      style={{ background: 'rgba(37, 211, 102, 0.16)', borderColor: 'rgba(37, 211, 102, 0.4)', color: '#4ade80' }}
+                      aria-label="Chat on WhatsApp"
+                      title="Chat on WhatsApp"
+                    >
+                      <WhatsAppIcon size={18} />
+                    </a>
+                  </div>
                 </li>
               </ul>
             </div>
@@ -286,25 +353,8 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
             }}
           >
             <span>
-              © {new Date().getFullYear()} {settings.company_name}. All rights reserved.
+              © 2026 {settings.company_name}. All rights reserved.
             </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-              <Link to="/track" style={{ color: '#cbd5e1' }}>
-                Track Consultation Reference
-              </Link>
-              <Link
-                to="/admin"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  color: '#94a3b8',
-                }}
-              >
-                <LockIcon size={14} />
-                Admin Portal
-              </Link>
-            </div>
           </div>
         </div>
       </footer>
