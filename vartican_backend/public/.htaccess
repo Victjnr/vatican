@@ -1,0 +1,32 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    DirectoryIndex index.html index.php
+
+    RewriteEngine On
+
+    # Preserve Authorization Header on cPanel (CGI / FastCGI / PHP-FPM)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Preserve X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Route all /api/* and /up health requests directly to Laravel Front Controller
+    RewriteRule ^(api|up)(/|$) index.php [L,QSA]
+
+    # Serve existing static files (React JS/CSS assets, images, project uploads) directly
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Unified Single-Domain SPA Routing: if index.html is deployed here, serve React SPA
+    RewriteCond %{DOCUMENT_ROOT}/index.html -f
+    RewriteRule ^ index.html [L]
+
+    # Fallback to Laravel Front Controller
+    RewriteRule ^ index.php [L]
+</IfModule>
