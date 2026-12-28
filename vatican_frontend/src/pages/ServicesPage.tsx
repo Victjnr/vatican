@@ -144,7 +144,10 @@ export function ServicesPage({ data }: { data: BootstrapPayload }) {
                           <span className="price-hint-unit">{service.price_unit}</span>
                         </>
                       ) : (
-                        <span className="price-hint-val">Free Site Quote</span>
+                        <>
+                          <span className="price-hint-val">Site Quote</span>
+                          <span className="price-hint-unit">{service.price_unit || 'Free assessment'}</span>
+                        </>
                       )}
                     </div>
                     <Link

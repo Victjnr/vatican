@@ -237,9 +237,10 @@ export function TrackQuotePage({ data }: { data: BootstrapPayload }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp"
+                style={{ width: '100%' }}
               >
                 <WhatsAppIcon size={18} />
-                Message Team on WhatsApp About {result.reference_code}
+                <span>Message Team on WhatsApp ({result.reference_code})</span>
               </a>
             </div>
           )}

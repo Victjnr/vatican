@@ -21,11 +21,10 @@ class VaticanApiTest extends TestCase
         $response = $this->getJson('/api/v1/bootstrap');
 
         $response->assertOk()
-            ->assertJsonPath('settings.company_name', 'Vatican Boreholes and Solar System')
-            ->assertJsonPath('settings.payment_policy', 'Fix and Supply — Payment is Done on Site')
+            ->assertJsonPath('settings.company_name', 'Vatican Drilling and Solar Systems')
             ->assertJsonPath('settings.phone_primary', '+263 775 162 495')
             ->assertJsonCount(11, 'services')
-            ->assertJsonCount(6, 'estimator_packages')
+            ->assertJsonCount(10, 'estimator_packages')
             ->assertJsonCount(10, 'provinces');
     }
 

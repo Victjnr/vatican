@@ -38,6 +38,8 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
     { label: 'Contact', to: '/contact' },
   ]
 
+  const hideFloatingWa = pathname === '/quote' || pathname === '/track'
+
   return (
     <>
       {/* Top Contact & On-Site Payment Policy Bar */}
@@ -359,17 +361,19 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
         </div>
       </footer>
 
-      {/* Floating WhatsApp Direct Quick-Chat */}
-      <a
-        href={waDefaultUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="floating-wa"
-        aria-label="Chat with Vatican Boreholes & Solar on WhatsApp"
-      >
-        <WhatsAppIcon size={21} />
-        <span>Chat on WhatsApp</span>
-      </a>
+      {/* Floating WhatsApp Direct Quick-Chat (hidden on /quote & /track where inline WhatsApp actions exist) */}
+      {!hideFloatingWa && (
+        <a
+          href={waDefaultUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="floating-wa"
+          aria-label="Chat with Vatican Boreholes & Solar on WhatsApp"
+        >
+          <WhatsAppIcon size={22} />
+          <span>Chat on WhatsApp</span>
+        </a>
+      )}
     </>
   )
 }

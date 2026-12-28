@@ -139,7 +139,7 @@ class PublicSiteController extends Controller
         ]);
 
         $settings = CompanySetting::allAsMap();
-        $waDigits = preg_replace('/\D+/', '', $settings['whatsapp_number'] ?? '263771412826');
+        $waDigits = preg_replace('/\D+/', '', $settings['whatsapp_number'] ?? '263775162495');
 
         $servicesText = ! empty($quote->selected_services)
             ? implode(', ', $quote->selected_services)

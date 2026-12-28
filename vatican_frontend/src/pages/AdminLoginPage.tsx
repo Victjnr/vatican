@@ -10,7 +10,7 @@ interface AdminLoginPageProps {
 
 export function AdminLoginPage({ onLoginSuccess }: AdminLoginPageProps) {
   const { navigate } = useRouter()
-  const [email, setEmail] = useState('victorgomwe14@gmail.com')
+  const [email, setEmail] = useState('vaticanboreholes@gmail.com')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
