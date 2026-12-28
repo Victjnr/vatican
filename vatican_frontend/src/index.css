@@ -286,6 +286,67 @@ textarea {
 }
 
 /* Top Announcement & Contact Bar */
+.pwa-install-strip {
+  background: linear-gradient(90deg, #072846 0%, #0284c7 100%);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.pwa-install-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.55rem 1.25rem;
+  flex-wrap: wrap;
+}
+
+.pwa-install-info {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.pwa-mini-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--v-gold-400);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.pwa-install-title {
+  font-size: 0.86rem;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.pwa-install-sub {
+  font-size: 0.74rem;
+  color: #dbeafe;
+}
+
+.pwa-install-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.pwa-close-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #e2e8f0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
 .topbar {
   background: var(--v-navy-950);
   color: #e2e8f0;

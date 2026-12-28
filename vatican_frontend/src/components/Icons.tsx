@@ -326,3 +326,13 @@ export function TikTokIcon({ size = 18, ...rest }: IconProps) {
     </svg>
   )
 }
+
+export function DownloadAppIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size, props)}>
+      <rect x="6" y="2.5" width="12" height="19" rx="2.4" />
+      <path d="M12 7.5V14.5M9.2 12L12 14.8L14.8 12" />
+      <path d="M10.5 18.5H13.5" />
+    </svg>
+  )
+}

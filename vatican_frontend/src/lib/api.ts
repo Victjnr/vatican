@@ -80,10 +80,18 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.Authorization = `Bearer ${token}`
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers,
-  })
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+    })
+  } catch {
+    throw new ApiError(
+      'Unable to reach the server right now. Please check your connection or contact us directly via WhatsApp or phone.',
+      0,
+    )
+  }
 
   if (response.status === 204) {
     return undefined as T
@@ -104,11 +112,17 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const firstValidationMsg = obj.errors
       ? Object.values(obj.errors).flat()[0]
       : undefined
-    throw new ApiError(
-      firstValidationMsg || obj.message || `Request failed (${response.status})`,
-      response.status,
-      obj.errors,
-    )
+
+    const rawMessage = firstValidationMsg || obj.message || ''
+    const isInternalLeak =
+      response.status >= 500 ||
+      /SQLSTATE|PDOException|QueryException|Stack trace|vendor[\\/]/i.test(rawMessage)
+
+    const safeMessage = isInternalLeak
+      ? 'Our online service is temporarily unavailable. Please try again shortly or reach our team directly on WhatsApp or by phone.'
+      : rawMessage || 'We could not complete that request. Please review your details and try again.'
+
+    throw new ApiError(safeMessage, response.status, obj.errors)
   }
 
   return payload as T

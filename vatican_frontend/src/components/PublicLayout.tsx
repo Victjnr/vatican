@@ -4,6 +4,7 @@ import { Link, useRouter } from '../lib/router'
 import type { CompanySettings } from '../types/api'
 import {
   CloseIcon,
+  DownloadAppIcon,
   FacebookIcon,
   MailIcon,
   MapPinIcon,
@@ -14,6 +15,7 @@ import {
   WaterDropIcon,
   WhatsAppIcon,
 } from './Icons'
+import { InstallPwaBanner, usePwaInstall } from './InstallPwaPrompt'
 
 interface PublicLayoutProps {
   settings: CompanySettings
@@ -23,6 +25,7 @@ interface PublicLayoutProps {
 export function PublicLayout({ settings, children }: PublicLayoutProps) {
   const { pathname } = useRouter()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const pwa = usePwaInstall()
 
   const waDefaultUrl = buildWhatsAppLink(
     settings.whatsapp_number,
@@ -42,6 +45,19 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
 
   return (
     <>
+      {/* Install as Mobile App (PWA) Prompt & Helper */}
+      <InstallPwaBanner
+        companyName={settings.short_name ? `${settings.short_name} Solar & Boreholes` : settings.company_name}
+        isInstalled={pwa.isInstalled}
+        bannerDismissed={pwa.bannerDismissed}
+        hasNativePrompt={pwa.hasNativePrompt}
+        isIos={pwa.isIos}
+        showManualGuide={pwa.showManualGuide}
+        onInstallClick={() => void pwa.triggerInstall()}
+        onDismissBanner={pwa.dismissBanner}
+        onCloseGuide={() => pwa.setShowManualGuide(false)}
+      />
+
       {/* Top Contact & On-Site Payment Policy Bar */}
       <div className="topbar">
         <div className="container topbar-inner">
@@ -127,6 +143,17 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
           </nav>
 
           <div className="nav-actions nav-actions-desktop">
+            {!pwa.isInstalled && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => void pwa.triggerInstall()}
+                title="Install Vatican App on your device"
+              >
+                <DownloadAppIcon size={16} />
+                Install App
+              </button>
+            )}
             <a
               href={waDefaultUrl}
               target="_blank"
@@ -164,6 +191,20 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
               </Link>
             ))}
             <div style={{ display: 'flex', gap: '0.6rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
+              {!pwa.isInstalled && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  style={{ width: '100%' }}
+                  onClick={() => {
+                    setMobileOpen(false)
+                    void pwa.triggerInstall()
+                  }}
+                >
+                  <DownloadAppIcon size={16} />
+                  Install Mobile App
+                </button>
+              )}
               <a
                 href={waDefaultUrl}
                 target="_blank"
