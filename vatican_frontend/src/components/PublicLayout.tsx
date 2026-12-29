@@ -36,6 +36,7 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
     { label: 'Home', to: '/' },
     { label: 'Services', to: '/services' },
     { label: 'Cost Estimator', to: '/estimator' },
+    { label: 'Catalogues', to: '/catalogues' },
     { label: 'Projects', to: '/projects' },
     { label: 'Track Quote', to: '/track' },
     { label: 'Contact', to: '/contact' },
@@ -308,6 +309,9 @@ export function PublicLayout({ settings, children }: PublicLayoutProps) {
                 </li>
                 <li>
                   <Link to="/estimator">Interactive Package Estimator</Link>
+                </li>
+                <li>
+                  <Link to="/catalogues">Downloadable Flyers &amp; Catalogues</Link>
                 </li>
               </ul>
             </div>

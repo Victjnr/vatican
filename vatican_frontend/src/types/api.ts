@@ -121,12 +121,25 @@ export interface TestimonialItem {
   sort_order: number
 }
 
+export type CatalogueCategory = 'solar' | 'borehole' | 'general'
+
+export interface CatalogueFlyerItem {
+  id: string
+  title: string
+  subtitle: string
+  category: CatalogueCategory
+  image_url: string
+  download_filename: string
+  file_size_kb: number | null
+}
+
 export interface BootstrapPayload {
   settings: CompanySettings
   services: ServiceItem[]
   estimator_packages: EstimatorPackage[]
   projects: ProjectItem[]
   testimonials: TestimonialItem[]
+  catalogues?: CatalogueFlyerItem[]
   provinces: string[]
 }
 

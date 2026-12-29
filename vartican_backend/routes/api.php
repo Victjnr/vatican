@@ -16,6 +16,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/estimator-packages', [PublicSiteController::class, 'estimatorPackages']);
     Route::get('/projects', [PublicSiteController::class, 'projects']);
     Route::get('/testimonials', [PublicSiteController::class, 'testimonials']);
+    Route::get('/catalogues', [PublicSiteController::class, 'catalogues']);
 
     Route::post('/quotes', [PublicSiteController::class, 'submitQuote']);
     Route::get('/quotes/track/{referenceCode}', [PublicSiteController::class, 'trackQuote']);

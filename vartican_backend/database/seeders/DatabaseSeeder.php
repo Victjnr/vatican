@@ -462,11 +462,61 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
                 'sort_order' => 10,
             ],
+            [
+                'category' => 'borehole',
+                'code' => 'borehole-class-6-drilling',
+                'name' => 'Class 6 Borehole Drilling (140 mm Casing)',
+                'subtitle' => 'First 40 metres at $850, plus $23 per extra metre (economical option where stable ground conditions allow)',
+                'base_price_usd' => 850,
+                'per_meter_rate_usd' => 23,
+                'default_depth_meters' => 40,
+                'min_depth_meters' => 40,
+                'max_depth_meters' => 120,
+                'system_capacity_label' => '140 mm Class 6 Casing (approx. 3.3 mm wall) • First 40m Covered',
+                'included_items' => [
+                    'Borehole drilling and 140 mm Class 6 casing for first 40 metres ($850)',
+                    'Extra drilling depth beyond 40m charged at $23 per metre',
+                    'Double casing charged separately ($23 per metre) if required by geology',
+                    'Optional Geological Borehole Survey available at $80',
+                    'Quotation valid for 14 days • Payment on site before commencement of drilling works',
+                ],
+                'optional_addons' => [],
+                'badge_text' => 'Class 6 Drilling',
+                'is_active' => true,
+                'sort_order' => 11,
+            ],
+            [
+                'category' => 'borehole',
+                'code' => 'borehole-class-10-drilling',
+                'name' => 'Class 10 Heavy-Duty Borehole Drilling (140 mm Casing)',
+                'subtitle' => 'First 40 metres at $1,150, plus $28 per extra metre (thicker 4.4 mm wall for demanding ground pressure)',
+                'base_price_usd' => 1150,
+                'per_meter_rate_usd' => 28,
+                'default_depth_meters' => 40,
+                'min_depth_meters' => 40,
+                'max_depth_meters' => 150,
+                'system_capacity_label' => '140 mm Class 10 Heavy-Duty Casing (approx. 4.4 mm wall) • First 40m Covered',
+                'included_items' => [
+                    'Borehole drilling and heavy-duty 140 mm Class 10 casing for first 40 metres ($1,150)',
+                    'Extra drilling depth beyond 40m charged at $28 per metre',
+                    'Double casing charged separately ($28 per metre) if required by geology',
+                    'Optional Geological Borehole Survey available at $80',
+                    'Quotation valid for 14 days • Payment on site before commencement of drilling works',
+                ],
+                'optional_addons' => [],
+                'badge_text' => 'Heavy-Duty Class 10',
+                'is_active' => true,
+                'sort_order' => 12,
+            ],
         ];
 
         $validCodes = array_column($packages, 'code');
         EstimatorPackage::whereNotIn('code', $validCodes)->delete();
         foreach ($packages as $pkg) {
+            $existing = EstimatorPackage::where('code', $pkg['code'])->first();
+            if ($existing && $existing->image_url) {
+                $pkg['image_url'] = $existing->image_url;
+            }
             EstimatorPackage::updateOrCreate(['code' => $pkg['code']], $pkg);
         }
 
@@ -577,6 +627,10 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($projects as $project) {
+            $existingProject = Project::where('slug', $project['slug'])->first();
+            if ($existingProject && $existingProject->image_url && str_starts_with($existingProject->image_url, '/uploads/')) {
+                $project['image_url'] = $existingProject->image_url;
+            }
             Project::updateOrCreate(['slug' => $project['slug']], $project);
         }
 

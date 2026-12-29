@@ -53,7 +53,15 @@ class PublicSiteController extends Controller
                 ->orderBy('sort_order')
                 ->orderByDesc('id')
                 ->get(),
+            'catalogues' => $this->discoverCatalogueFlyers(),
             'provinces' => self::ZIMBABWE_PROVINCES,
+        ]);
+    }
+
+    public function catalogues(): JsonResponse
+    {
+        return response()->json([
+            'data' => $this->discoverCatalogueFlyers(),
         ]);
     }
 
@@ -230,5 +238,118 @@ class PublicSiteController extends Controller
             'message' => 'Thank you for contacting Vatican Boreholes and Solar System. Our team will respond shortly.',
             'inquiry_id' => $inquiry->id,
         ], 201);
+    }
+
+    /**
+     * Dynamically scan images/catalogue for official flyers & brochures,
+     * deduplicating byte-identical files and attaching clean download filenames.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function discoverCatalogueFlyers(): array
+    {
+        $webRoot = rtrim((string) env('PUBLIC_WEBROOT_PATH', public_path()), '/\\');
+        $candidates = [
+            $webRoot.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'catalogue',
+            base_path('..'.DIRECTORY_SEPARATOR.'vatican_frontend'.DIRECTORY_SEPARATOR.'public'.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'catalogue'),
+        ];
+
+        $catalogueDir = null;
+        foreach ($candidates as $dir) {
+            if (is_dir($dir)) {
+                $catalogueDir = $dir;
+                break;
+            }
+        }
+
+        if ($catalogueDir === null) {
+            return [];
+        }
+
+        $knownByHash = [
+            'b404aa06c9a3899bf91004d9010561d491cd4ea7d292b263912d45d0c7dc6696' => [
+                'title' => 'Solar Installation Quotation (1 kVA – 10 kVA)',
+                'subtitle' => 'Official USD package price list from 1 kVA ($650) to 10 kVA ($4,000) and standard package inclusions.',
+                'category' => 'solar',
+                'download_filename' => 'Vatican-Solar-Installation-Quotation-1kVA-to-10kVA.jpeg',
+                'order' => 1,
+            ],
+            '11bfe0b9346f1fffc3377346c47b8577ddfbcd3b14bfe7cc967edf247f4cbdf6' => [
+                'title' => 'Solar Products Catalogue (3.5 kVA – 10 kVA)',
+                'subtitle' => 'System configurations, 550W panel counts, 5.12kWh lithium battery matrix & stocked inverter/battery brands.',
+                'category' => 'solar',
+                'download_filename' => 'Vatican-Solar-Products-Catalogue-3.5kVA-to-10kVA.jpeg',
+                'order' => 2,
+            ],
+            '019085a676bfb915a4013c8aaa21065966d28356b1fdcff183bb4ced04ca1c11' => [
+                'title' => 'Borehole Drilling & Geological Survey Quotation',
+                'subtitle' => 'Official Class 6 ($850 first 40m, $23/m) & Class 10 ($1,150 first 40m, $28/m) drilling rates plus $80 geological survey.',
+                'category' => 'borehole',
+                'download_filename' => 'Vatican-Borehole-Drilling-Class6-Class10-Rates.jpeg',
+                'order' => 3,
+            ],
+            'f428c391071d04199517b3bcad62f8fb3083c33cad52d144ded3f4c41c890c8d' => [
+                'title' => 'Know Your Borehole Casing: Class 6 vs Class 10',
+                'subtitle' => 'Technical comparison of 140mm Class 6 (~3.3mm wall) vs heavy-duty Class 10 (~4.4mm wall) borehole casing.',
+                'category' => 'borehole',
+                'download_filename' => 'Vatican-Borehole-Casing-Class6-vs-Class10-Guide.jpeg',
+                'order' => 4,
+            ],
+            '6453712bbc1340e7fd453f1fbabb6629e05f016732a4f9dca4559ec3d6720d46' => [
+                'title' => 'Our Previous Installations & Services Overview',
+                'subtitle' => 'Showcase of Vatican rooftop solar, ground-mounted arrays, Deye/Sumry battery systems, tank stands & core services.',
+                'category' => 'general',
+                'download_filename' => 'Vatican-Installations-and-Services-Flyer.jpeg',
+                'order' => 5,
+            ],
+        ];
+
+        $entries = scandir($catalogueDir) ?: [];
+        $seenHashes = [];
+        $items = [];
+        $fallbackOrder = 100;
+
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            $fullPath = $catalogueDir.DIRECTORY_SEPARATOR.$entry;
+            if (! is_file($fullPath)) {
+                continue;
+            }
+            $ext = strtolower(pathinfo($entry, PATHINFO_EXTENSION));
+            if (! in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                continue;
+            }
+
+            $hash = hash_file('sha256', $fullPath) ?: $entry;
+            if (isset($seenHashes[$hash])) {
+                continue;
+            }
+            $seenHashes[$hash] = true;
+
+            $meta = $knownByHash[$hash] ?? null;
+            $cleanStem = preg_replace('/[^A-Za-z0-9_-]+/', '-', pathinfo($entry, PATHINFO_FILENAME)) ?: 'flyer';
+            $prettyTitle = $meta['title'] ?? ucwords(str_replace(['-', '_'], ' ', trim($cleanStem, '-')));
+
+            $items[] = [
+                'id' => substr($hash, 0, 12),
+                'title' => $prettyTitle,
+                'subtitle' => $meta['subtitle'] ?? 'Official Vatican Drilling and Solar Systems downloadable brochure.',
+                'category' => $meta['category'] ?? 'general',
+                'image_url' => '/images/catalogue/'.rawurlencode($entry),
+                'download_filename' => $meta['download_filename'] ?? ('Vatican-'.$cleanStem.'.'.$ext),
+                'file_size_kb' => (int) round((filesize($fullPath) ?: 0) / 1024),
+                '_order' => $meta['order'] ?? ($fallbackOrder++),
+            ];
+        }
+
+        usort($items, fn (array $a, array $b) => $a['_order'] <=> $b['_order']);
+
+        return array_map(function (array $item) {
+            unset($item['_order']);
+
+            return $item;
+        }, $items);
     }
 }

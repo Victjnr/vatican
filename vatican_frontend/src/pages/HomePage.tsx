@@ -260,6 +260,17 @@ export function HomePage({ data }: HomePageProps) {
             </div>
 
             <div className="home-quick-links">
+              <Link to="/catalogues" className="quick-gateway-tile">
+                <div>
+                  <div className="quick-tile-kicker">Downloadable Brochures</div>
+                  <div className="quick-tile-title">Official Flyers &amp; Catalogues</div>
+                  <div className="quick-tile-sub">
+                    View &amp; download our official solar &amp; borehole price flyers
+                  </div>
+                </div>
+                <ArrowRightIcon size={20} />
+              </Link>
+
               <Link to="/estimator" className="quick-gateway-tile">
                 <div>
                   <div className="quick-tile-kicker">Instant Budget Guide</div>

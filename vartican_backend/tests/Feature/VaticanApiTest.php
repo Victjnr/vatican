@@ -24,7 +24,7 @@ class VaticanApiTest extends TestCase
             ->assertJsonPath('settings.company_name', 'Vatican Drilling and Solar Systems')
             ->assertJsonPath('settings.phone_primary', '+263 775 162 495')
             ->assertJsonCount(11, 'services')
-            ->assertJsonCount(10, 'estimator_packages')
+            ->assertJsonCount(12, 'estimator_packages')
             ->assertJsonCount(10, 'provinces');
     }
 

@@ -336,3 +336,12 @@ export function DownloadAppIcon({ size = 18, ...props }: IconProps) {
     </svg>
   )
 }
+
+export function FileDownloadIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size, props)}>
+      <path d="M12 3.5V15M7.5 10.8L12 15.3L16.5 10.8" />
+      <path d="M4.5 17.5V19A1.5 1.5 0 0 0 6 20.5H18A1.5 1.5 0 0 0 19.5 19V17.5" />
+    </svg>
+  )
+}

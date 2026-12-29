@@ -26,29 +26,33 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
   const [mode, setMode] = useState<'solar' | 'borehole'>('solar')
   const [lightboxImage, setLightboxImage] = useState<{ url: string; title: string } | null>(null)
 
-  const solarPackages = useMemo(
-    () => packages.filter((p) => p.category === 'solar' || p.category === 'combo'),
-    [packages],
-  )
+  const modePackages = useMemo(() => {
+    if (mode === 'solar') {
+      return packages.filter((p) => p.category === 'solar' || p.category === 'combo')
+    }
+    return packages.filter((p) => p.category === 'borehole')
+  }, [packages, mode])
 
   const [selectedCode, setSelectedCode] = useState<string>(
-    () => solarPackages.find((p) => p.code === 'solar-pkg-4kva')?.code ?? solarPackages[0]?.code ?? '',
+    () => modePackages.find((p) => p.code === 'solar-pkg-4kva')?.code ?? modePackages[0]?.code ?? '',
   )
 
   useEffect(() => {
     if (
-      solarPackages.length > 0 &&
-      !solarPackages.some((p) => p.code === selectedCode)
+      modePackages.length > 0 &&
+      !modePackages.some((p) => p.code === selectedCode)
     ) {
       setSelectedCode(
-        solarPackages.find((p) => p.code === 'solar-pkg-4kva')?.code ?? solarPackages[0].code,
+        mode === 'solar'
+          ? (modePackages.find((p) => p.code === 'solar-pkg-4kva')?.code ?? modePackages[0].code)
+          : modePackages[0].code,
       )
     }
-  }, [solarPackages, selectedCode])
+  }, [modePackages, selectedCode, mode])
 
   const activePkg = useMemo(
-    () => solarPackages.find((p) => p.code === selectedCode) ?? solarPackages[0],
-    [solarPackages, selectedCode],
+    () => modePackages.find((p) => p.code === selectedCode) ?? modePackages[0],
+    [modePackages, selectedCode],
   )
 
   const [depthMeters, setDepthMeters] = useState<number>(
@@ -95,10 +99,11 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
         settings.whatsapp_number,
         [
           `Hello ${settings.company_name}! 👋`,
-          `I selected a package from your official Solar Installation Quotation catalogue:`,
-          `• System: *${activePkg.name}*`,
+          `I selected a package from your official quotation catalogue:`,
+          `• Package: *${activePkg.name}*`,
+          ...(hasDepthControl ? [`• Target Drilling Depth: *${depthMeters}m*`] : []),
           ...(activePkg.system_capacity_label
-            ? [`• Configuration: ${activePkg.system_capacity_label}`]
+            ? [`• Specification: ${activePkg.system_capacity_label}`]
             : []),
           `• Catalogue Price: *$${estimatedTotal.toLocaleString()} USD*`,
           `Please assist me with a site assessment and quotation.`,
@@ -135,16 +140,18 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
         </div>
       </div>
 
-      {mode === 'solar' && activePkg && (
-        <div className="estimator-shell">
-          {/* Left: Official 1 kVA – 10 kVA Catalogue Grid */}
+      {activePkg && (
+        <div className="estimator-shell" style={{ marginBottom: mode === 'borehole' ? '2rem' : 0 }}>
+          {/* Left: Official Catalogue Grid */}
           <div>
             <h3 style={{ margin: '0 0 0.85rem', fontSize: '1.08rem', fontWeight: 850 }}>
-              Select Your Solar System Size (1 kVA to 10 kVA)
+              {mode === 'solar'
+                ? 'Select Your Solar System Size (1 kVA to 10 kVA)'
+                : 'Select Borehole Casing Class & Target Drilling Depth'}
             </h3>
 
             <div className="package-selector-grid">
-              {solarPackages.map((pkg) => {
+              {modePackages.map((pkg) => {
                 const isSelected = pkg.code === activePkg.code
                 return (
                   <button
@@ -190,7 +197,7 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
                         ${Number(pkg.base_price_usd).toLocaleString()}
                       </span>
                       <span style={{ fontSize: '0.75rem', color: 'var(--v-text-soft)', fontWeight: 700 }}>
-                        USD Installed
+                        {pkg.min_depth_meters ? `First ${pkg.min_depth_meters}m` : 'USD Installed'}
                       </span>
                     </div>
                   </button>
@@ -415,6 +422,14 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
                 <span style={{ color: '#e2e8f0' }}>{activePkg.name}</span>
                 <strong>${Number(activePkg.base_price_usd).toLocaleString()}</strong>
               </div>
+              {hasDepthControl && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem' }}>
+                  <span style={{ color: '#cbd5e1' }}>
+                    Depth: {depthMeters}m ({extraMeters > 0 ? `+${extraMeters}m × $${activePkg.per_meter_rate_usd}/m` : `first ${baseMinDepth}m`})
+                  </span>
+                  <strong>+${extraDepthCost.toLocaleString()}</strong>
+                </div>
+              )}
               {activePkg.system_capacity_label && (
                 <div style={{ fontSize: '0.8rem', color: '#93c5fd' }}>
                   {activePkg.system_capacity_label}

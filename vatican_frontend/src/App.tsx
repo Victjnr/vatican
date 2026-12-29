@@ -5,6 +5,7 @@ import { api, getStoredAdminToken, setStoredAdminToken } from './lib/api'
 import { RouterProvider, useRouter } from './lib/router'
 import { AdminDashboardPage } from './pages/AdminDashboardPage'
 import { AdminLoginPage } from './pages/AdminLoginPage'
+import { CataloguesPage } from './pages/CataloguesPage'
 import { ContactPage } from './pages/ContactPage'
 import { EstimatorPage } from './pages/EstimatorPage'
 import { HomePage } from './pages/HomePage'
@@ -123,6 +124,8 @@ function AppRoutes() {
     pageContent = <ServicesPage data={bootstrap} />
   } else if (pathname === '/estimator') {
     pageContent = <EstimatorPage data={bootstrap} />
+  } else if (pathname === '/catalogues') {
+    pageContent = <CataloguesPage data={bootstrap} />
   } else if (pathname === '/projects') {
     pageContent = <ProjectsPage data={bootstrap} />
   } else if (pathname === '/quote') {
