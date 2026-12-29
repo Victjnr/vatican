@@ -128,7 +128,7 @@ class AdminContentController extends Controller
     }
 
     // -------------------------------------------------------------------------
-    // ESTIMATOR PACKAGES CRUD
+    // ESTIMATOR PACKAGES CRUD (with cPanel-safe direct uploads/packages storage)
     // -------------------------------------------------------------------------
     public function packagesIndex(): JsonResponse
     {
@@ -139,31 +139,46 @@ class AdminContentController extends Controller
 
     public function packagesStore(Request $request): JsonResponse
     {
+        $this->normalizePackageMultipartPayload($request);
+
         $validated = $request->validate([
             'category' => ['required', 'string', 'in:borehole,solar,combo'],
             'code' => ['nullable', 'string', 'max:120', 'unique:estimator_packages,code'],
             'name' => ['required', 'string', 'max:180'],
             'subtitle' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'base_price_usd' => ['required', 'numeric', 'min:0'],
             'per_meter_rate_usd' => ['nullable', 'numeric', 'min:0'],
             'default_depth_meters' => ['nullable', 'integer', 'min:20', 'max:300'],
             'min_depth_meters' => ['nullable', 'integer', 'min:20', 'max:300'],
             'max_depth_meters' => ['nullable', 'integer', 'min:20', 'max:300'],
-            'system_capacity_label' => ['nullable', 'string', 'max:120'],
+            'system_capacity_label' => ['nullable', 'string', 'max:160'],
             'included_items' => ['nullable', 'array'],
             'included_items.*' => ['string', 'max:220'],
             'optional_addons' => ['nullable', 'array'],
             'badge_text' => ['nullable', 'string', 'max:100'],
-            'is_active' => ['boolean'],
+            'is_active' => ['nullable'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
-        $code = $validated['code'] ?? $this->uniqueSlug(EstimatorPackage::class, $validated['name'], 'code');
+        $imageUrl = null;
+        if ($request->hasFile('image')) {
+            $imageUrl = $this->storePublicUpload($request->file('image'), 'packages');
+        }
+        unset($validated['image']);
+
+        $code = ! empty($validated['code'])
+            ? $validated['code']
+            : $this->uniqueSlug(EstimatorPackage::class, $validated['name'], 'code');
 
         $pkg = EstimatorPackage::create([
             ...$validated,
             'code' => $code,
-            'sort_order' => $validated['sort_order'] ?? (EstimatorPackage::max('sort_order') + 1),
+            'image_url' => $imageUrl,
+            'is_active' => filter_var($request->input('is_active', true), FILTER_VALIDATE_BOOLEAN),
+            'sort_order' => isset($validated['sort_order'])
+                ? (int) $validated['sort_order']
+                : ((int) EstimatorPackage::max('sort_order') + 1),
         ]);
 
         return response()->json([
@@ -174,24 +189,42 @@ class AdminContentController extends Controller
 
     public function packagesUpdate(Request $request, EstimatorPackage $package): JsonResponse
     {
+        $this->normalizePackageMultipartPayload($request);
+
         $validated = $request->validate([
             'category' => ['sometimes', 'string', 'in:borehole,solar,combo'],
             'code' => ['sometimes', 'string', 'max:120', Rule::unique('estimator_packages', 'code')->ignore($package->id)],
             'name' => ['sometimes', 'string', 'max:180'],
             'subtitle' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_image' => ['nullable'],
             'base_price_usd' => ['sometimes', 'numeric', 'min:0'],
             'per_meter_rate_usd' => ['nullable', 'numeric', 'min:0'],
             'default_depth_meters' => ['nullable', 'integer', 'min:20', 'max:300'],
             'min_depth_meters' => ['nullable', 'integer', 'min:20', 'max:300'],
             'max_depth_meters' => ['nullable', 'integer', 'min:20', 'max:300'],
-            'system_capacity_label' => ['nullable', 'string', 'max:120'],
+            'system_capacity_label' => ['nullable', 'string', 'max:160'],
             'included_items' => ['nullable', 'array'],
             'included_items.*' => ['string', 'max:220'],
             'optional_addons' => ['nullable', 'array'],
             'badge_text' => ['nullable', 'string', 'max:100'],
-            'is_active' => ['boolean'],
+            'is_active' => ['nullable'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
+
+        if (filter_var($request->input('remove_image', false), FILTER_VALIDATE_BOOLEAN)) {
+            $validated['image_url'] = null;
+        }
+
+        if ($request->hasFile('image')) {
+            $validated['image_url'] = $this->storePublicUpload($request->file('image'), 'packages');
+        }
+
+        unset($validated['image'], $validated['remove_image']);
+
+        if ($request->has('is_active')) {
+            $validated['is_active'] = filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN);
+        }
 
         $package->update($validated);
 
@@ -199,6 +232,36 @@ class AdminContentController extends Controller
             'message' => 'Estimator package updated.',
             'data' => $package->fresh(),
         ]);
+    }
+
+    private function normalizePackageMultipartPayload(Request $request): void
+    {
+        // Decode JSON-encoded arrays when submitted via multipart FormData
+        foreach (['included_items', 'optional_addons'] as $jsonField) {
+            $raw = $request->input($jsonField);
+            if (is_string($raw)) {
+                $decoded = json_decode($raw, true);
+                $request->merge([
+                    $jsonField => is_array($decoded) ? $decoded : [],
+                ]);
+            }
+        }
+
+        // Convert empty strings on nullable numeric/string fields in FormData to null
+        foreach ([
+            'subtitle',
+            'per_meter_rate_usd',
+            'default_depth_meters',
+            'min_depth_meters',
+            'max_depth_meters',
+            'system_capacity_label',
+            'badge_text',
+            'sort_order',
+        ] as $nullableField) {
+            if ($request->has($nullableField) && $request->input($nullableField) === '') {
+                $request->merge([$nullableField => null]);
+            }
+        }
     }
 
     public function packagesDestroy(EstimatorPackage $package): JsonResponse

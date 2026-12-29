@@ -226,15 +226,15 @@ export const api = {
 
   // Estimator Packages
   getAdminPackages: () => request<{ data: EstimatorPackage[] }>('/api/v1/admin/estimator-packages'),
-  createAdminPackage: (data: Partial<EstimatorPackage>) =>
+  createAdminPackage: (formData: FormData) =>
     request<{ message: string; data: EstimatorPackage }>('/api/v1/admin/estimator-packages', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: formData,
     }),
-  updateAdminPackage: (id: number, data: Partial<EstimatorPackage>) =>
+  updateAdminPackage: (id: number, formData: FormData) =>
     request<{ message: string; data: EstimatorPackage }>(`/api/v1/admin/estimator-packages/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
+      method: 'POST',
+      body: formData,
     }),
   deleteAdminPackage: (id: number) =>
     request<{ message: string }>(`/api/v1/admin/estimator-packages/${id}`, {

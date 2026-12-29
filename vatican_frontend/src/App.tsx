@@ -14,9 +14,33 @@ import { ServicesPage } from './pages/ServicesPage'
 import { TrackQuotePage } from './pages/TrackQuotePage'
 import type { AdminUser, BootstrapPayload } from './types/api'
 
+const BOOTSTRAP_CACHE_KEY = 'vatican_live_bootstrap_v1'
+
+function readCachedBootstrap(): BootstrapPayload | null {
+  try {
+    const raw = localStorage.getItem(BOOTSTRAP_CACHE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as BootstrapPayload
+    if (parsed && parsed.settings && Array.isArray(parsed.projects)) {
+      return parsed
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+function writeCachedBootstrap(data: BootstrapPayload): void {
+  try {
+    localStorage.setItem(BOOTSTRAP_CACHE_KEY, JSON.stringify(data))
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 function AppRoutes() {
   const { pathname, navigate } = useRouter()
-  const [bootstrap, setBootstrap] = useState<BootstrapPayload>(FALLBACK_BOOTSTRAP)
+  const [bootstrap, setBootstrap] = useState<BootstrapPayload | null>(readCachedBootstrap)
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null)
   const [checkingAuth, setCheckingAuth] = useState<boolean>(() => Boolean(getStoredAdminToken()))
 
@@ -24,8 +48,10 @@ function AppRoutes() {
     try {
       const live = await api.getBootstrap()
       setBootstrap(live)
+      writeCachedBootstrap(live)
     } catch {
-      // Gracefully retain FALLBACK_BOOTSTRAP when previewing frontend standalone
+      // Only fall back to static defaults if backend is unreachable AND no live cache exists
+      setBootstrap((prev) => prev ?? FALLBACK_BOOTSTRAP)
     }
   }, [])
 
@@ -68,13 +94,26 @@ function AppRoutes() {
     return (
       <AdminDashboardPage
         user={adminUser}
-        provinces={bootstrap.provinces}
+        provinces={bootstrap?.provinces ?? FALLBACK_BOOTSTRAP.provinces}
         onLogout={() => {
           setAdminUser(null)
           navigate('/admin/login', { replace: true })
         }}
         onPublicContentChanged={() => void refreshBootstrap()}
       />
+    )
+  }
+
+  // While initial cold fetch completes (~150ms), render clean layout shell without flashing default images
+  if (!bootstrap) {
+    return (
+      <PublicLayout settings={FALLBACK_BOOTSTRAP.settings}>
+        <section className="section" style={{ minHeight: '58vh', display: 'grid', placeItems: 'center' }}>
+          <div style={{ textAlign: 'center', color: 'var(--v-text-muted)', fontWeight: 700 }}>
+            Loading latest catalogue &amp; projects...
+          </div>
+        </section>
+      </PublicLayout>
     )
   }
 

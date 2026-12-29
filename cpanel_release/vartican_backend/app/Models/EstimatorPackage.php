@@ -11,6 +11,7 @@ class EstimatorPackage extends Model
         'code',
         'name',
         'subtitle',
+        'image_url',
         'base_price_usd',
         'per_meter_rate_usd',
         'default_depth_meters',

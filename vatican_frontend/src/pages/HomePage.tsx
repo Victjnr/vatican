@@ -83,7 +83,7 @@ export function HomePage({ data }: HomePageProps) {
               </a>
             </div>
 
-            <div className="hero-trust-strip">
+            {/* <div className="hero-trust-strip">
               <div>
                 <div className="trust-stat-val">{settings.boreholes_drilled}</div>
                 <div className="trust-stat-lbl">Boreholes Drilled</div>
@@ -100,7 +100,7 @@ export function HomePage({ data }: HomePageProps) {
                 <div className="trust-stat-val">{settings.years_experience}</div>
                 <div className="trust-stat-lbl">Years Experience</div>
               </div>
-            </div>
+            </div> */}
           </div>
 
           <div className="hero-visual-card">

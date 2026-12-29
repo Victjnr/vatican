@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buildWhatsAppLink } from '../lib/api'
+import { buildWhatsAppLink, resolveAssetUrl } from '../lib/api'
 import { Link, useRouter } from '../lib/router'
 import type {
   CompanySettings,
@@ -9,6 +9,7 @@ import type {
 import {
   ArrowRightIcon,
   CheckCircleIcon,
+  CloseIcon,
   DrillRigIcon,
   ShieldCheckIcon,
   SunSolarIcon,
@@ -23,6 +24,7 @@ interface CostEstimatorWidgetProps {
 export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetProps) {
   const { navigate } = useRouter()
   const [mode, setMode] = useState<'solar' | 'borehole'>('solar')
+  const [lightboxImage, setLightboxImage] = useState<{ url: string; title: string } | null>(null)
 
   const solarPackages = useMemo(
     () => packages.filter((p) => p.category === 'solar' || p.category === 'combo'),
@@ -151,6 +153,15 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
                     className={`pkg-option-card ${isSelected ? 'selected' : ''}`}
                     onClick={() => setSelectedCode(pkg.code)}
                   >
+                    {pkg.image_url && (
+                      <div className="pkg-card-img-wrap">
+                        <img
+                          src={resolveAssetUrl(pkg.image_url)}
+                          alt={pkg.name}
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
                     {pkg.badge_text && <span className="pkg-badge">{pkg.badge_text}</span>}
                     <div style={{ fontWeight: 850, fontSize: '1.04rem', color: 'var(--v-navy-900)' }}>
                       {pkg.name}
@@ -171,7 +182,8 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
                         display: 'flex',
                         alignItems: 'baseline',
                         justifyContent: 'space-between',
-                        marginTop: '0.4rem',
+                        marginTop: 'auto',
+                        paddingTop: '0.4rem',
                       }}
                     >
                       <span style={{ fontSize: '1.3rem', fontWeight: 900, color: 'var(--v-blue-700)' }}>
@@ -228,6 +240,70 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
               </div>
             )}
 
+            {/* Selected Solar System Image Showcase (only shown when Admin has uploaded an image) */}
+            {activePkg.image_url && (
+              <div className="active-pkg-visual-box">
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: '0.75rem',
+                    gap: '0.75rem',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: '0.8rem',
+                      fontWeight: 850,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      color: 'var(--v-blue-700)',
+                    }}
+                  >
+                    {activePkg.name} — System Preview
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() =>
+                      setLightboxImage({
+                        url: resolveAssetUrl(activePkg.image_url),
+                        title: activePkg.name,
+                      })
+                    }
+                  >
+                    View Full Image
+                  </button>
+                </div>
+                <div
+                  className="active-pkg-img-frame"
+                  onClick={() =>
+                    setLightboxImage({
+                      url: resolveAssetUrl(activePkg.image_url),
+                      title: activePkg.name,
+                    })
+                  }
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      setLightboxImage({
+                        url: resolveAssetUrl(activePkg.image_url),
+                        title: activePkg.name,
+                      })
+                    }
+                  }}
+                >
+                  <img
+                    src={resolveAssetUrl(activePkg.image_url)}
+                    alt={activePkg.name}
+                  />
+                </div>
+              </div>
+            )}
+
             {/* Official Flyer "PACKAGE INCLUDES" */}
             <div
               style={{
@@ -281,6 +357,22 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
               <ShieldCheckIcon size={14} />
               Payment on Site Before Installation Begins
             </div>
+
+            {activePkg.image_url && (
+              <div
+                className="summary-pkg-thumb"
+                onClick={() =>
+                  setLightboxImage({
+                    url: resolveAssetUrl(activePkg.image_url),
+                    title: activePkg.name,
+                  })
+                }
+                title="Click to enlarge package photo"
+              >
+                <img src={resolveAssetUrl(activePkg.image_url)} alt={activePkg.name} />
+              </div>
+            )}
+
             <div
               style={{
                 fontSize: '0.82rem',
@@ -323,10 +415,11 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
                 <span style={{ color: '#e2e8f0' }}>{activePkg.name}</span>
                 <strong>${Number(activePkg.base_price_usd).toLocaleString()}</strong>
               </div>
-              <div style={{ fontSize: '0.8rem', color: '#93c5fd' }}>
-                ✓ Solar Panels • Hybrid Inverter • Lithium Battery • Mounting Kit • Protection •
-                Professional Installation
-              </div>
+              {activePkg.system_capacity_label && (
+                <div style={{ fontSize: '0.8rem', color: '#93c5fd' }}>
+                  {activePkg.system_capacity_label}
+                </div>
+              )}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -389,7 +482,14 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
               >
                 CLASS 6 CASING (140mm ≈ 3.3mm wall)
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--v-text-soft)', marginBottom: '0.85rem', fontWeight: 700 }}>
+              <div
+                style={{
+                  fontSize: '0.8rem',
+                  color: 'var(--v-text-soft)',
+                  marginBottom: '0.85rem',
+                  fontWeight: 700,
+                }}
+              >
                 Economical Standard Option
               </div>
               <ul className="feature-list" style={{ margin: 0 }}>
@@ -426,7 +526,14 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
               >
                 CLASS 10 CASING (140mm ≈ 4.4mm wall)
               </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--v-green-600)', marginBottom: '0.85rem', fontWeight: 800 }}>
+              <div
+                style={{
+                  fontSize: '0.8rem',
+                  color: 'var(--v-green-600)',
+                  marginBottom: '0.85rem',
+                  fontWeight: 800,
+                }}
+              >
                 Heavy-Duty Structural Option
               </div>
               <ul className="feature-list" style={{ margin: 0 }}>
@@ -467,6 +574,48 @@ export function CostEstimatorWidget({ packages, settings }: CostEstimatorWidgetP
               <WhatsAppIcon size={19} />
               Ask Our Drilling Team on WhatsApp
             </a>
+          </div>
+        </div>
+      )}
+
+      {/* Full-Screen Package Image Lightbox */}
+      {lightboxImage && (
+        <div className="modal-backdrop" onClick={() => setLightboxImage(null)}>
+          <div
+            className="modal-panel"
+            style={{ maxWidth: 820, padding: '1.25rem' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '0.85rem',
+              }}
+            >
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 850 }}>
+                {lightboxImage.title}
+              </h3>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setLightboxImage(null)}
+              >
+                <CloseIcon size={17} />
+              </button>
+            </div>
+            <img
+              src={lightboxImage.url}
+              alt={lightboxImage.title}
+              style={{
+                width: '100%',
+                maxHeight: '76vh',
+                objectFit: 'contain',
+                borderRadius: 12,
+                background: '#f8fafc',
+              }}
+            />
           </div>
         </div>
       )}

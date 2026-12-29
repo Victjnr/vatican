@@ -54,10 +54,11 @@ Route::prefix('v1')->group(function () {
             Route::put('/services/{service}', [AdminContentController::class, 'servicesUpdate']);
             Route::delete('/services/{service}', [AdminContentController::class, 'servicesDestroy']);
 
-            // Cost Estimator Packages
+            // Cost Estimator Packages (supports PUT JSON and POST multipart file upload)
             Route::get('/estimator-packages', [AdminContentController::class, 'packagesIndex']);
             Route::post('/estimator-packages', [AdminContentController::class, 'packagesStore']);
             Route::put('/estimator-packages/{package}', [AdminContentController::class, 'packagesUpdate']);
+            Route::post('/estimator-packages/{package}', [AdminContentController::class, 'packagesUpdate']);
             Route::delete('/estimator-packages/{package}', [AdminContentController::class, 'packagesDestroy']);
 
             // Portfolio Projects (supports both PUT JSON and POST multipart file upload)

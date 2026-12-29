@@ -20,6 +20,7 @@ import type {
   AdminUser,
   CompanySettings,
   ContactInquiryRecord,
+  EstimatorCategory,
   EstimatorPackage,
   ProjectCategory,
   ProjectItem,
@@ -99,11 +100,24 @@ export function AdminDashboardPage({
   const [svcPriceUnit, setSvcPriceUnit] = useState('')
   const [svcActive, setSvcActive] = useState(true)
 
+  const [packageModalOpen, setPackageModalOpen] = useState(false)
   const [editingPkg, setEditingPkg] = useState<EstimatorPackage | null>(null)
+  const [pkgCategory, setPkgCategory] = useState<EstimatorCategory>('solar')
+  const [pkgName, setPkgName] = useState('')
+  const [pkgSubtitle, setPkgSubtitle] = useState('')
+  const [pkgCapacityLabel, setPkgCapacityLabel] = useState('')
+  const [pkgIncludedText, setPkgIncludedText] = useState('')
   const [pkgBasePrice, setPkgBasePrice] = useState('')
   const [pkgMeterRate, setPkgMeterRate] = useState('')
+  const [pkgDefaultDepth, setPkgDefaultDepth] = useState('')
+  const [pkgMinDepth, setPkgMinDepth] = useState('')
+  const [pkgMaxDepth, setPkgMaxDepth] = useState('')
   const [pkgBadge, setPkgBadge] = useState('')
+  const [pkgSortOrder, setPkgSortOrder] = useState('')
+  const [pkgImageFile, setPkgImageFile] = useState<File | null>(null)
+  const [pkgRemoveImage, setPkgRemoveImage] = useState(false)
   const [pkgActive, setPkgActive] = useState(true)
+  const [savingPkg, setSavingPkg] = useState(false)
 
   // Projects state
   const [projects, setProjects] = useState<ProjectItem[]>([])
@@ -314,19 +328,111 @@ export function AdminDashboardPage({
     onPublicContentChanged()
   }
 
-  const handleSavePackageQuick = async (e: FormEvent) => {
+  const openPackageModal = (pkg?: EstimatorPackage) => {
+    if (pkg) {
+      setEditingPkg(pkg)
+      setPkgCategory(pkg.category)
+      setPkgName(pkg.name)
+      setPkgSubtitle(pkg.subtitle ?? '')
+      setPkgCapacityLabel(pkg.system_capacity_label ?? '')
+      setPkgIncludedText((pkg.included_items ?? []).join('\n'))
+      setPkgBasePrice(String(pkg.base_price_usd))
+      setPkgMeterRate(pkg.per_meter_rate_usd !== null ? String(pkg.per_meter_rate_usd) : '')
+      setPkgDefaultDepth(pkg.default_depth_meters !== null ? String(pkg.default_depth_meters) : '')
+      setPkgMinDepth(pkg.min_depth_meters !== null ? String(pkg.min_depth_meters) : '')
+      setPkgMaxDepth(pkg.max_depth_meters !== null ? String(pkg.max_depth_meters) : '')
+      setPkgBadge(pkg.badge_text ?? '')
+      setPkgSortOrder(String(pkg.sort_order))
+      setPkgActive(pkg.is_active)
+    } else {
+      setEditingPkg(null)
+      setPkgCategory('solar')
+      setPkgName('')
+      setPkgSubtitle('')
+      setPkgCapacityLabel('')
+      setPkgIncludedText(
+        [
+          'Solar Panels (Tier-1 Monocrystalline)',
+          'Hybrid Inverter (Deye / Sumry / Must / Growatt)',
+          'Lithium Battery Storage (24V / 48V LiFePO4)',
+          'Complete Roof Mounting Kit, Rails & Brackets',
+          'Protection Equipment (DC & AC Breakers, Surge Protection, Changeover Switch)',
+          'Professional Installation & After-Sales Support',
+        ].join('\n'),
+      )
+      setPkgBasePrice('')
+      setPkgMeterRate('')
+      setPkgDefaultDepth('')
+      setPkgMinDepth('')
+      setPkgMaxDepth('')
+      setPkgBadge('')
+      setPkgSortOrder(String(packages.length + 1))
+      setPkgActive(true)
+    }
+    setPkgImageFile(null)
+    setPkgRemoveImage(false)
+    setPackageModalOpen(true)
+  }
+
+  const handleSavePackage = async (e: FormEvent) => {
     e.preventDefault()
-    if (!editingPkg) return
-    await api.updateAdminPackage(editingPkg.id, {
-      base_price_usd: Number(pkgBasePrice),
-      per_meter_rate_usd: pkgMeterRate ? Number(pkgMeterRate) : null,
-      badge_text: pkgBadge.trim() || null,
-      is_active: pkgActive,
-    })
-    showToast(`Package "${editingPkg.name}" updated.`)
-    setEditingPkg(null)
-    await loadServicesAndPackages()
-    onPublicContentChanged()
+    setSavingPkg(true)
+    try {
+      const fd = new FormData()
+      fd.append('category', pkgCategory)
+      fd.append('name', pkgName.trim())
+      fd.append('subtitle', pkgSubtitle.trim())
+      fd.append('system_capacity_label', pkgCapacityLabel.trim())
+      fd.append('base_price_usd', pkgBasePrice)
+      fd.append('badge_text', pkgBadge.trim())
+      fd.append('sort_order', pkgSortOrder)
+      fd.append('is_active', pkgActive ? '1' : '0')
+      fd.append(
+        'included_items',
+        JSON.stringify(
+          pkgIncludedText
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean),
+        ),
+      )
+
+      if (pkgCategory !== 'solar') {
+        fd.append('per_meter_rate_usd', pkgMeterRate)
+        fd.append('default_depth_meters', pkgDefaultDepth)
+        fd.append('min_depth_meters', pkgMinDepth)
+        fd.append('max_depth_meters', pkgMaxDepth)
+      } else {
+        fd.append('per_meter_rate_usd', '')
+        fd.append('default_depth_meters', '')
+        fd.append('min_depth_meters', '')
+        fd.append('max_depth_meters', '')
+      }
+
+      if (pkgRemoveImage) {
+        fd.append('remove_image', '1')
+      }
+      if (pkgImageFile) {
+        fd.append('image', pkgImageFile)
+      }
+
+      if (editingPkg) {
+        await api.updateAdminPackage(editingPkg.id, fd)
+        showToast(`Package "${pkgName}" updated.`)
+      } else {
+        await api.createAdminPackage(fd)
+        showToast(`Package "${pkgName}" created.`)
+      }
+
+      setPackageModalOpen(false)
+      setEditingPkg(null)
+      await loadServicesAndPackages()
+      onPublicContentChanged()
+    } catch (err) {
+      setErrorBanner(err instanceof Error ? err.message : 'Could not save package.')
+    } finally {
+      setSavingPkg(false)
+    }
   }
 
   const openProjectModal = (prj?: ProjectItem) => {
@@ -1033,55 +1139,114 @@ export function AdminDashboardPage({
               </table>
             </div>
 
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 850, margin: '0 0 0.85rem' }}>
-              Interactive Cost Estimator Packages
-            </h2>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                margin: '0 0 0.9rem',
+                flexWrap: 'wrap',
+                gap: '0.8rem',
+              }}
+            >
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 850, margin: 0 }}>
+                Solar System Sizes &amp; Cost Estimator Packages
+              </h2>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => openPackageModal()}
+              >
+                <PlusIcon size={16} />
+                Add Solar / Estimator Package
+              </button>
+            </div>
             <div className="data-table-wrap">
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Package</th>
-                    <th>Base Price (USD)</th>
-                    <th>Per-Metre Rate</th>
+                    <th>Image</th>
+                    <th>Package &amp; Configuration</th>
+                    <th>Price (USD)</th>
                     <th>Badge</th>
-                    <th>Action</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {packages.map((pkg) => (
                     <tr key={pkg.id}>
+                      <td style={{ width: 88 }}>
+                        {pkg.image_url ? (
+                          <img
+                            src={resolveAssetUrl(pkg.image_url)}
+                            alt={pkg.name}
+                            style={{
+                              width: 68,
+                              height: 50,
+                              objectFit: 'cover',
+                              borderRadius: 8,
+                              border: '1px solid var(--v-border)',
+                            }}
+                          />
+                        ) : (
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              fontSize: '0.72rem',
+                              color: 'var(--v-text-soft)',
+                              background: '#f1f5f9',
+                              padding: '0.35rem 0.55rem',
+                              borderRadius: 6,
+                              fontWeight: 700,
+                            }}
+                          >
+                            No image
+                          </span>
+                        )}
+                      </td>
                       <td>
-                        <div style={{ fontWeight: 800 }}>{pkg.name}</div>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--v-text-soft)' }}>
-                          {pkg.system_capacity_label}
-                        </div>
+                        <div style={{ fontWeight: 850 }}>{pkg.name}</div>
+                        {pkg.system_capacity_label && (
+                          <div style={{ fontSize: '0.79rem', color: 'var(--v-blue-700)', fontWeight: 700 }}>
+                            {pkg.system_capacity_label}
+                          </div>
+                        )}
+                        {pkg.subtitle && (
+                          <div style={{ fontSize: '0.78rem', color: 'var(--v-text-soft)' }}>
+                            {pkg.subtitle}
+                          </div>
+                        )}
                       </td>
                       <td style={{ fontWeight: 850 }}>
                         ${Number(pkg.base_price_usd).toLocaleString()}
                       </td>
-                      <td>
-                        {pkg.per_meter_rate_usd ? `$${pkg.per_meter_rate_usd}/m` : 'Fixed Kit'}
-                      </td>
                       <td>{pkg.badge_text ?? '—'}</td>
+                      <td>{pkg.is_active ? 'Visible' : 'Hidden'}</td>
                       <td>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => {
-                            setEditingPkg(pkg)
-                            setPkgBasePrice(String(pkg.base_price_usd))
-                            setPkgMeterRate(
-                              pkg.per_meter_rate_usd !== null
-                                ? String(pkg.per_meter_rate_usd)
-                                : '',
-                            )
-                            setPkgBadge(pkg.badge_text ?? '')
-                            setPkgActive(pkg.is_active)
-                          }}
-                        >
-                          <EditIcon size={14} />
-                          Adjust Pricing
-                        </button>
+                        <div style={{ display: 'flex', gap: '0.4rem' }}>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => openPackageModal(pkg)}
+                          >
+                            <EditIcon size={14} />
+                            Edit Details &amp; Image
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={async () => {
+                              if (!window.confirm(`Delete package "${pkg.name}"?`)) return
+                              await api.deleteAdminPackage(pkg.id)
+                              showToast('Package deleted.')
+                              await loadServicesAndPackages()
+                              onPublicContentChanged()
+                            }}
+                          >
+                            <TrashIcon size={14} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -1701,55 +1866,249 @@ export function AdminDashboardPage({
         </div>
       )}
 
-      {/* MODAL: PACKAGE QUICK PRICING ADJUSTMENT */}
-      {editingPkg && (
-        <div className="modal-backdrop" onClick={() => setEditingPkg(null)}>
-          <div className="modal-panel" style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ margin: '0 0 1rem', fontSize: '1.25rem', fontWeight: 900 }}>
-              Adjust Pricing: {editingPkg.name}
-            </h2>
-            <form onSubmit={handleSavePackageQuick} style={{ display: 'grid', gap: '0.95rem' }}>
+      {/* MODAL: FULL SOLAR / ESTIMATOR PACKAGE EDITOR + IMAGE UPLOAD */}
+      {packageModalOpen && (
+        <div className="modal-backdrop" onClick={() => setPackageModalOpen(false)}>
+          <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '1rem',
+              }}
+            >
+              <h2 style={{ margin: 0, fontSize: '1.3rem', fontWeight: 900 }}>
+                {editingPkg ? `Edit Package: ${editingPkg.name}` : 'Add Solar / Estimator Package'}
+              </h2>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setPackageModalOpen(false)}
+              >
+                <CloseIcon size={17} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePackage} style={{ display: 'grid', gap: '0.95rem' }}>
+              <div className="form-grid-2">
+                <div className="field">
+                  <label>Package Name *</label>
+                  <input
+                    className="input"
+                    placeholder="e.g. 4 kVA Solar Installation Package"
+                    value={pkgName}
+                    onChange={(e) => setPkgName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label>Price (USD) *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    className="input"
+                    placeholder="e.g. 1650"
+                    value={pkgBasePrice}
+                    onChange={(e) => setPkgBasePrice(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="form-grid-2">
+                <div className="field">
+                  <label>Highlight Badge Text</label>
+                  <input
+                    className="input"
+                    placeholder="e.g. Featured Value / Best Seller 5 kVA"
+                    value={pkgBadge}
+                    onChange={(e) => setPkgBadge(e.target.value)}
+                  />
+                </div>
+                <div className="field">
+                  <label>Category &amp; Display Order</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px', gap: '0.5rem' }}>
+                    <select
+                      className="select"
+                      value={pkgCategory}
+                      onChange={(e) => setPkgCategory(e.target.value as EstimatorCategory)}
+                    >
+                      <option value="solar">Solar System Package</option>
+                      <option value="combo">Turnkey Borehole + Solar</option>
+                      <option value="borehole">Borehole Package</option>
+                    </select>
+                    <input
+                      type="number"
+                      min={0}
+                      className="input"
+                      placeholder="Order"
+                      title="Display Order"
+                      value={pkgSortOrder}
+                      onChange={(e) => setPkgSortOrder(e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+
               <div className="field">
-                <label>Base Turnkey Price (USD)</label>
+                <label>System Configuration / Capacity Spec</label>
                 <input
-                  type="number"
                   className="input"
-                  value={pkgBasePrice}
-                  onChange={(e) => setPkgBasePrice(e.target.value)}
-                  required
+                  placeholder="e.g. 4 kVA / 4.2 kVA Class • 5–6 × 550W Panels + 1 × 5.12kWh Lithium Battery"
+                  value={pkgCapacityLabel}
+                  onChange={(e) => setPkgCapacityLabel(e.target.value)}
                 />
               </div>
+
               <div className="field">
-                <label>Extra Depth Rate per Metre (USD, leave empty for fixed solar kits)</label>
-                <input
-                  type="number"
-                  className="input"
-                  value={pkgMeterRate}
-                  onChange={(e) => setPkgMeterRate(e.target.value)}
+                <label>Short Card Description (Subtitle)</label>
+                <textarea
+                  rows={2}
+                  className="textarea"
+                  placeholder="Describe appliances and loads this system powers..."
+                  value={pkgSubtitle}
+                  onChange={(e) => setPkgSubtitle(e.target.value)}
                 />
               </div>
+
+              {/* Package Image Upload & Live Current Preview */}
+              <div
+                style={{
+                  background: '#f8fafc',
+                  border: '1px solid var(--v-border)',
+                  borderRadius: 12,
+                  padding: '1rem',
+                }}
+              >
+                <div className="field">
+                  <label>Solar System Size Image (JPG, PNG, WebP — up to 5MB)</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="input"
+                    onChange={(e) => {
+                      setPkgImageFile(e.target.files?.[0] ?? null)
+                      if (e.target.files?.[0]) setPkgRemoveImage(false)
+                    }}
+                  />
+                </div>
+
+                {editingPkg?.image_url && !pkgRemoveImage && !pkgImageFile && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '1rem',
+                      marginTop: '0.75rem',
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                      <img
+                        src={resolveAssetUrl(editingPkg.image_url)}
+                        alt={editingPkg.name}
+                        style={{
+                          width: 96,
+                          height: 68,
+                          objectFit: 'cover',
+                          borderRadius: 8,
+                          border: '1px solid var(--v-border)',
+                        }}
+                      />
+                      <span style={{ fontSize: '0.82rem', color: 'var(--v-text-muted)', fontWeight: 600 }}>
+                        Current uploaded package image
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => setPkgRemoveImage(true)}
+                    >
+                      <TrashIcon size={14} />
+                      Remove Image
+                    </button>
+                  </div>
+                )}
+
+                {pkgRemoveImage && (
+                  <div style={{ fontSize: '0.82rem', color: '#b91c1c', fontWeight: 700, marginTop: '0.55rem' }}>
+                    Current image will be removed when you click Save Package.
+                  </div>
+                )}
+              </div>
+
               <div className="field">
-                <label>Highlight Badge Text</label>
-                <input
-                  className="input"
-                  value={pkgBadge}
-                  onChange={(e) => setPkgBadge(e.target.value)}
+                <label>Package Included Items (One item per line)</label>
+                <textarea
+                  rows={5}
+                  className="textarea"
+                  placeholder="One included item per line..."
+                  value={pkgIncludedText}
+                  onChange={(e) => setPkgIncludedText(e.target.value)}
                 />
               </div>
+
+              {pkgCategory !== 'solar' && (
+                <div className="form-grid-2">
+                  <div className="field">
+                    <label>Extra Depth Rate per Metre (USD)</label>
+                    <input
+                      type="number"
+                      className="input"
+                      value={pkgMeterRate}
+                      onChange={(e) => setPkgMeterRate(e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Base / Default / Max Depth (Metres)</label>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.4rem' }}>
+                      <input
+                        type="number"
+                        className="input"
+                        placeholder="Min"
+                        value={pkgMinDepth}
+                        onChange={(e) => setPkgMinDepth(e.target.value)}
+                      />
+                      <input
+                        type="number"
+                        className="input"
+                        placeholder="Default"
+                        value={pkgDefaultDepth}
+                        onChange={(e) => setPkgDefaultDepth(e.target.value)}
+                      />
+                      <input
+                        type="number"
+                        className="input"
+                        placeholder="Max"
+                        value={pkgMaxDepth}
+                        onChange={(e) => setPkgMaxDepth(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700 }}>
                 <input
                   type="checkbox"
                   checked={pkgActive}
                   onChange={(e) => setPkgActive(e.target.checked)}
                 />
-                Active in Cost Estimator
+                Visible on Public Cost Estimator Page
               </label>
+
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem' }}>
-                <button type="button" className="btn btn-outline" onClick={() => setEditingPkg(null)}>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => setPackageModalOpen(false)}
+                >
                   Cancel
                 </button>
-                <button type="submit" className="btn btn-primary">
-                  Update Package
+                <button type="submit" className="btn btn-primary" disabled={savingPkg}>
+                  {savingPkg ? 'Saving Package...' : 'Save Package'}
                 </button>
               </div>
             </form>

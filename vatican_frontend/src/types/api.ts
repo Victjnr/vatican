@@ -66,6 +66,7 @@ export interface EstimatorPackage {
   code: string
   name: string
   subtitle: string | null
+  image_url: string | null
   base_price_usd: number
   per_meter_rate_usd: number | null
   default_depth_meters: number | null
